@@ -1,6 +1,6 @@
 # version 0.7-4
 
-* move `st_interpolate_aw.stars()` to sf 1.1-3; see https://github.com/r-spatial/sf/pull/2624
+* move `st_interpolate_aw.stars()` to sf 1.1-3;  see https://github.com/r-spatial/sf/pull/2624
 
 * export `create_dimension()`, `create_dimensions()` and `get_raster()`.
 
