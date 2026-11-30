@@ -78,14 +78,14 @@ if (require("starsdata") && require("maps")) {
 #>            Min.  1st Qu.   Median     Mean 3rd Qu.     Max.
 #> ts [K] 277.3233 284.7061 286.1046 286.5914 288.003 296.9786
 #> dimension(s):
-#>      from  to offset delta  refsys                                      values
-#> rlon    1 848 -28.43 0.055      NA                                        NULL
-#> rlat    1 824 -23.43 0.055      NA                                        NULL
-#> time    1  12     NA    NA POSIXct 2018-01-16 12:00:00,...,2018-12-16 12:00:00
-#>      x/y
-#> rlon [x]
-#> rlat [y]
-#> time    
+#>      from  to offset delta       refsys
+#> rlon    1 848 -28.43 0.055 Rotated_pole
+#> rlat    1 824 -23.43 0.055 Rotated_pole
+#> time    1  12     NA    NA      POSIXct
+#>                                           values x/y
+#> rlon                                        NULL [x]
+#> rlat                                        NULL [y]
+#> time 2018-01-16 12:00:00,...,2018-12-16 12:00:00    
 #> Loading required package: RNetCDF
 #>     lon     lat 
 #> -162.00   39.25 

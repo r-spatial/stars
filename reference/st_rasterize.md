@@ -134,8 +134,8 @@ plot(x, axes = TRUE)
 #> y    1 10      1  -0.1 [y]
 # Only the left-top corner is part of the grid cell:
 sf_extSoftVersion()["GDAL"]
-#>    GDAL 
-#> "3.8.4" 
+#>     GDAL 
+#> "3.12.2" 
 plot(st_rasterize(ls, grd), axes = TRUE, reset = FALSE) # ALL_TOUCHED=FALSE; 
 plot(ls, add = TRUE, col = "red")
 

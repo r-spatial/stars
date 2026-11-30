@@ -361,13 +361,19 @@ For this array, we can see the GDAL metadata under item `GEOLOCATION`:
 ``` r
 
 gdal_metadata(subs[[6]], "GEOLOCATION")
-## $GEOREFERENCING_CONVENTION
-## [1] "PIXEL_CENTER"
+## $SRS
+## [1] "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
 ## 
-## $LINE_OFFSET
-## [1] "0"
+## $X_DATASET
+## [1] "NETCDF:\"/home/runner/work/_temp/Library/starsdata/sentinel5p/S5P_NRTI_L2__NO2____20180717T120113_20180717T120613_03932_01_010002_20180717T125231.nc\":/PRODUCT/longitude"
 ## 
-## $LINE_STEP
+## $X_BAND
+## [1] "1"
+## 
+## $Y_DATASET
+## [1] "NETCDF:\"/home/runner/work/_temp/Library/starsdata/sentinel5p/S5P_NRTI_L2__NO2____20180717T120113_20180717T120613_03932_01_010002_20180717T125231.nc\":/PRODUCT/latitude"
+## 
+## $Y_BAND
 ## [1] "1"
 ## 
 ## $PIXEL_OFFSET
@@ -376,20 +382,14 @@ gdal_metadata(subs[[6]], "GEOLOCATION")
 ## $PIXEL_STEP
 ## [1] "1"
 ## 
-## $SRS
-## [1] "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+## $LINE_OFFSET
+## [1] "0"
 ## 
-## $X_BAND
+## $LINE_STEP
 ## [1] "1"
 ## 
-## $X_DATASET
-## [1] "NETCDF:\"/home/runner/work/_temp/Library/starsdata/sentinel5p/S5P_NRTI_L2__NO2____20180717T120113_20180717T120613_03932_01_010002_20180717T125231.nc\":/PRODUCT/longitude"
-## 
-## $Y_BAND
-## [1] "1"
-## 
-## $Y_DATASET
-## [1] "NETCDF:\"/home/runner/work/_temp/Library/starsdata/sentinel5p/S5P_NRTI_L2__NO2____20180717T120113_20180717T120613_03932_01_010002_20180717T125231.nc\":/PRODUCT/latitude"
+## $GEOREFERENCING_CONVENTION
+## [1] "PIXEL_CENTER"
 ## 
 ## attr(,"class")
 ## [1] "gdal_metadata"

@@ -17,6 +17,10 @@
   Coerce stars object into a RasterLayer, RasterBrick, or SpatRaster
 - [`contour(`*`<stars>`*`)`](contour.stars.md) : plot contours of a
   stars object
+- [`create_dimension()`](create_dimensions.md)
+  [`create_dimensions()`](create_dimensions.md)
+  [`get_raster()`](create_dimensions.md) : Create single dimension, or
+  dimensions object
 - [`cut(`*`<array>`*`)`](cut_stars.md)
   [`cut(`*`<matrix>`*`)`](cut_stars.md)
   [`cut(`*`<stars>`*`)`](cut_stars.md) : cut methods for stars objects

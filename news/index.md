@@ -5,6 +5,10 @@
 - move `st_interpolate_aw.stars()` to sf 1.1-3; see
   <https://github.com/r-spatial/sf/pull/2624>
 
+- export [`create_dimension()`](../reference/create_dimensions.md),
+  [`create_dimensions()`](../reference/create_dimensions.md) and
+  [`get_raster()`](../reference/create_dimensions.md).
+
 ## version 0.7-3
 
 CRAN release: 2026-07-20
