@@ -5,7 +5,7 @@ tif = system.file("tif/L7_ETMs.tif", package = "stars")
 (x_ = read_stars(c(tif,tif))) # FIXME: not what you'd expect
 (x = read_stars(tif))
 # image(x)
-gdal_crs(tif)
+tif_crs = gdal_crs(tif)
 plot(x)
 plot(x, join_zlim = FALSE)
 x |> st_set_dimensions(names = c('a', 'b', 'c'))

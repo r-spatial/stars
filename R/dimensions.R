@@ -259,6 +259,21 @@ regular_intervals = function(x, epsilon = options("stars.regular")[[1]] %||% 1.0
 	}
 }
 
+#' Create single dimension, or dimensions object
+#'
+#' Create single dimension, or dimensions object
+#' @param from integer; start index
+#' @param to integer; end index
+#' @param offset numeric; offset, start of the cell or period, of a regular dimension
+#' @param delta numeric; step size (cell size, time period) of a regular dimension
+#' @param refsys ; reference system for the dimension
+#' @param point logical; indicator whether the dimension refers to zero-sized dimension values (`TRUE`) or to
+#' intervals the size of e.g. a cell or time period (`FALSE`)
+#' @param values ; vector or list with (discrete or potentially irregular) dimension values
+#' @param is_raster logical; indicate whether a dimension refers to one of the spatial raster dimensions
+#' @name create_dimensions
+#' @returns `create_dimension()` returns an object of class `dimension`
+#' @export
 create_dimension = function(from = 1, to, offset = NA_real_, delta = NA_real_, 
 		refsys = NA_character_, point = NA, values = NULL, is_raster = FALSE)  {
 
@@ -327,6 +342,11 @@ create_dimension = function(from = 1, to, offset = NA_real_, delta = NA_real_,
 		class = "dimension")
 }
 
+#' @name create_dimensions
+#' @param lst list with elements of class `dimension`
+#' @param raster object of class "raster" or `NULL`
+#' @returns `create_dimensions()` returns a list object of class `dimensions`
+#' @export
 create_dimensions = function(lst, raster = NULL) {
 	if (is.numeric(lst)) # when called with a dim(array) argument:
 		lst = setNames(lapply(seq_along(lst), function(i) create_dimension(from = 1, to = lst[i])), 
@@ -415,6 +435,13 @@ create_dimensions_from_gdal_meta = function(dims, pr) {
 	create_dimensions(lst, raster)
 }
 
+#' @name create_dimensions
+#' @export
+#' @param affine numeric; length 2 vector with affine parameters
+#' @param dimensions character; length 2 vector with raster dimension names
+#' @param curvilinear logical; indicate with `TRUE` when a raster refers to a curvilinear raster
+#' @param blocksizes numeric; length 2 vector with block sizes, used to speed up GDAL I/O
+#' @returns `get_raster()` returns a list object of class `stars_raster`
 get_raster = function(affine = rep(0, 2), dimensions = c("x", "y"),
 					  curvilinear = FALSE, blocksizes = NULL) {
 	if (any(is.na(affine)))

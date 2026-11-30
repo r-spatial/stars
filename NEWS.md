@@ -2,6 +2,8 @@
 
 * move `st_interpolate_aw.stars()` to sf 1.1-3; see https://github.com/r-spatial/sf/pull/2624
 
+* export `create_dimension()`, `create_dimensions()` and `get_raster()`.
+
 # version 0.7-3
 
 * add weights and arbitrary transforms for `aggregate()` when `exact=TRUE`; #773, #775 by @rariariari
