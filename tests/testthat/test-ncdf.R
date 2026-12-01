@@ -310,12 +310,39 @@ test_that("axis attribute order -- see #680", {
 	s1 <- suppressWarnings(stars::read_ncdf(file1))
 		
 	expect_equal(names(stars::st_dimensions(s1)), c("time", "lon", "lat"))
+	expect_equal(unname(s1[[1]]), tas)
 	
 	s2 <- suppressWarnings(stars::read_ncdf(file2))
 
 	expect_equal(names(stars::st_dimensions(s2)), c("lon", "lat", "time"))
+	expect_equal(unname(s2[[1]]), aperm(tas, c(2, 3, 1)))
 
 	s3 <- suppressWarnings(stars::read_ncdf(file3))
 	
 	expect_equal(names(stars::st_dimensions(s3)), c("lon", "lat", "time"))
+	expect_equal(unname(s3[[1]]), aperm(tas, c(2, 3, 1)))
+
+	ncsub <- cbind(start = c(3, 1, 2), count = c(4, 2, 2))
+	sub <- suppressWarnings(read_ncdf(file3, ncsub = ncsub))
+	expect_equal(unname(sub[[1]]), aperm(tas[3:6, , 2:3], c(2, 3, 1)))
+	expect_equal(st_get_dimension_values(sub, "time"), st_get_dimension_values(s3, "time")[3:6])
+	proxy <- suppressWarnings(read_ncdf(file3, ncsub = ncsub, proxy = TRUE))
+	materialized <- suppressWarnings(st_as_stars(proxy))
+	expect_equal(unname(materialized[[1]]), unname(sub[[1]]))
+	expect_equal(st_get_dimension_values(materialized, "time"), st_get_dimension_values(sub, "time"))
+
+	# A variable can keep its X and Y axes in order and still need its other axes swapped.
+	nc <- RNetCDF::open.nc(file3, write = TRUE)
+	id_height <- RNetCDF::dim.def.nc(nc, "height", 4)
+	RNetCDF::var.def.nc(nc, "height", "NC_FLOAT", id_height)
+	RNetCDF::var.put.nc(nc, "height", c(100, 200, 300, 400))
+	RNetCDF::att.put.nc(nc, "height", "axis", "NC_CHAR", "Z")
+	RNetCDF::att.put.nc(nc, "height", "standard_name", "NC_CHAR", "height")
+	RNetCDF::att.put.nc(nc, "height", "units", "NC_CHAR", "m")
+	RNetCDF::var.def.nc(nc, "profile", "NC_FLOAT", c(id_lon, id_lat, id_time, id_height))
+	profile <- array(seq_len(2 * 3 * 4 * 9), c(2, 3, 4, 9))
+	RNetCDF::var.put.nc(nc, "profile", aperm(profile, c(1, 2, 4, 3)))
+	RNetCDF::close.nc(nc)
+	volume <- suppressWarnings(read_ncdf(file3, var = "profile", proxy = TRUE))
+	expect_equal(unname(st_as_stars(volume)[[1]]), profile)
 })

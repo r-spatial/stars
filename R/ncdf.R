@@ -91,8 +91,9 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
     proxy_dimensions <- st_dimensions(.x)
     nc_prj <- sf::st_crs(.x)
     
-    # proxy already has CFTime in dimension[["time"]]$values
-    make_time <- FALSE
+    make_time <- any(vapply(proxy_dimensions, function(d) {
+      identical(d$refsys, "POSIXct") || is_CFTime(d$refsys)
+    }, logical(1)))
     
     if(!is.null(ncsub)) {
     	warning("ncsub ignored when .x is class nc_proxy")
@@ -130,16 +131,11 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
 
   coord_var <- .clean_coord_var(all_coord_var, rep_var, meta, curvilinear)
 
-  canon_order <- c("X", "Y", "Z", "T")[!is.na(coord_var[c("X", "Y", "Z", "T")])]
-  
   curvilinear <- if(coord_var$curvilinear) {
     c(X = coord_var$X, Y = coord_var$Y) } else character(0)
 
   # Get dimensions for representative var in correct axis order.
-  dims <- .get_dims(meta, rep_var, coord_var, meta$axis, canon_order)
-
-  # Validate that ncsub matches dims
-  dims <- .add_ncsub(dims, ncsub)
+  dims <- .get_dims(meta, rep_var, coord_var, meta$axis, ncsub)
 
   nc <- RNetCDF::open.nc(x)
   on.exit(RNetCDF::close.nc(nc), add = TRUE)
@@ -175,7 +171,7 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
   
   # Create stars dimensions object
 
-  if(is.null(nc_dim <- dim(out_data[[1]]))) nc_dim <- dims$length
+  if(is.null(nc_dim <- dim(out_data[[1]]))) nc_dim <- dims$count
   
   dimensions <- create_dimensions(setNames(nc_dim, dims$name),
   								  raster)
@@ -191,7 +187,7 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
                                    ignore_bounds = ignore_bounds,
                                    atts = meta$attribute)
   if (make_time)
-  	dimensions <- .get_cf_time(dimensions, rep_var, meta)
+    dimensions <- .get_cf_time(dimensions, rep_var, meta, dims)
   
   if (is.character(out_data[[1]])) {
     
@@ -448,10 +444,12 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
 #' Gets dimension info ensuring they are in an order suited to coordinate
 #' variables that need to be subset appropriately.
 #' @noRd
-.get_dims <- function(meta, var, c_v, axis, canon_order) {
+.get_dims <- function(meta, var, c_v, axis, ncsub) {
   # This matches the axes of a given variable to the correct dimension
   dims <-meta$dimension[match(meta$axis$dimension[meta$axis$variable == var],
                               meta$dimension$id), ]
+  # ncsub is in the file variable's dimension order.
+  dims <- .add_ncsub(dims, ncsub)
 
   dims$coord_var <- ""
   dims$axis <- ""
@@ -584,8 +582,8 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
 
       ret <- .get_nc_var(nc, .v, request$start, request$count)
 
-      if(length(dm) > 1 && !all(diff(dm[1:2]) == 1)) {
-        ret <- aperm(ret, dm)
+      if(is.unsorted(dm)) {
+        ret <- aperm(ret, order(dm))
       }
 
     }
@@ -790,22 +788,35 @@ read_ncdf = function(.x, ..., var = NULL, ncsub = NULL, curvilinear = character(
 #' @param var The variable to search for. This is a single var.
 #' @param meta The metadata of the data source.
 #' @noRd
-.get_cf_time <- function(dimensions, var, meta) {
+.get_cf_time <- function(dimensions, var, meta, dims) {
 	var_dims  <- meta$axis$dimension[which(meta$axis$variable == var)]
 	time_dims <- meta$extended$dimension[which(!is.na(meta$extended$time))]
 	time_idx  <- which(meta$extended$dimension == time_dims[which(time_dims %in% var_dims)])
 	for (t in seq_along(time_idx)) {
 		idx <- time_idx[t]
 		time <- meta$extended$time[[idx]]
+		name <- meta$extended$name[[idx]]
 		if (time$calendar$name %in% CF_calendar_regular)
-			dimensions[[ meta$extended$name[[idx]] ]] <-
+			dimensions[[name]] <-
 			create_dimension(from = 1, to = length(time$offsets),
 							 refsys = "POSIXct", point = TRUE,
 							 values = time$as_timestamp(asPOSIX = TRUE))
 		else
-			dimensions[[ meta$extended$name[[idx]] ]] <- 
+			dimensions[[name]] <-
 			create_dimension(from = 1, to = length(time), values = time, 
 							 refsys = "CFtime", point = TRUE)
+		i <- match(name, dims$name)
+		if (!is.na(i) && dims$count[i] < length(time)) {
+			from <- dims$start[i]
+			to <- from + dims$count[i] - 1
+			dimensions[[name]]$from <- from
+			dimensions[[name]]$to <- to
+			values <- dimensions[[name]]$values
+			if (inherits(values, "CFTime"))
+				dimensions[[name]]$values <- values$subset(c(from, to))
+			else if (!is.null(values))
+				dimensions[[name]]$values <- values[from:to]
+		}
 	}
 	dimensions
 }

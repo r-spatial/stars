@@ -15,7 +15,7 @@
 			if(attr(proxy_dimensions, "raster")$curvilinear) {
 				uc[[coord]] <- seq(proxy_dimensions[[coord]]$from, proxy_dimensions[[coord]]$to)
 			} else {
-				pv <- st_get_dimension_values(proxy_dimensions, coord)
+				pv <- st_get_dimension_values(proxy_dimensions, coord, center = dims$axis[ndx] != "T")
 				uc[[coord]] <- between(uc[[coord]], min(pv), max(pv))
 			}
 			dims$start[dims$name == coord] <- which(coords[[coord]] == uc[[coord]][1])[1]
