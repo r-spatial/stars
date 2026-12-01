@@ -126,8 +126,7 @@ st_extract.stars = function(x, at, ..., bilinear = FALSE, time_column =
 		x = st_as_stars(x) # realize
 	m = if (inherits(x, "stars_proxy")) {
 			try_result = try(x0 <- st_as_stars(x, downsample = dim(x)/2), silent = TRUE)
-			lapply(x, function(y) do.call(abind, lapply(get_names(y), 
-				gdal_extract, pts, resampling)))
+			extract_proxy(x, pts, resampling)
 		} else if (use_x_agg) {
 			# Allow time matching for lines and polygons using aggregate
 			st_normalize(st_upfront(x_agg))
@@ -293,4 +292,35 @@ match_time = function(a, b, intervals = FALSE, interpolate = FALSE) {
 		m + (a - b[m])/(diff(b)[m])
 	} else
 		m
+}
+
+# Limit GDAL's interpolation to the pixels in the proxy's spatial subset.
+extract_proxy = function(x, pts, resampling) {
+	d = st_dimensions(x)
+	xy = d[attr(d, "raster")$dimensions]
+	off = vapply(xy, `[[`, numeric(1), "from") - 1
+	size = vapply(xy, `[[`, numeric(1), "to") - off
+	file_dim = attr(x, "file_dim")
+	res = attr(x, "resolutions")
+
+	extract_file = function(file, i) {
+		if (!is.null(attr(x, "RasterIO")))
+			return(gdal_extract(file, pts, resampling))
+		scale = if (is.null(res)) 1 else as.numeric(res[i,]) / as.numeric(res[1,])
+		if (is.null(file_dim)) {
+			# A materialized subset may already have been written to a temporary file.
+			meta = gdal_read(file, read_data = FALSE)
+			if (all(size == c(meta$cols[2], meta$rows[2])))
+				return(gdal_extract(file, pts, resampling))
+		} else if (all(off == 0) && all(scale == 1) && all(size == file_dim[1,1:2]))
+			return(gdal_extract(file, pts, resampling))
+		vrt = tempfile(fileext = ".vrt")
+		on.exit(unlink(vrt))
+		gdal_utils("translate", file, vrt, options = c("-of", "VRT",
+			"-srcwin", off / scale, size / scale, "-outsize", size))
+		gdal_extract(vrt, pts, resampling)
+	}
+
+	Map(function(y, i) do.call(abind, lapply(get_names(y), extract_file, i)),
+		x, seq_along(x))
 }

@@ -33,3 +33,17 @@ test_that('gdal_utils work', {
 # gdalwarp -t_srs '+proj=utm +zone=11 +datum=WGS84' -overwrite NETCDF:avhrr-only-v2.19810901.nc:anom utm11.tif
 # becomes:
 # gdal_utils("warp" "NETCDF:avhrr-only-v2.19810901.nc:anom", "utm11.tif", c("-t_srs", "+proj=utm +zone=11 +datum=WGS84"))
+
+test_that("point extraction respects the spatial window of a raster proxy", {
+  tif = tempfile(fileext = ".tif")
+  on.exit(unlink(tif))
+  r = st_as_stars(st_bbox(c(xmin = 0, ymin = 0, xmax = 7, ymax = 6)), dx = 1)
+  r[[1]][] = seq_len(42)
+  write_stars(r, tif)
+  window = read_stars(tif, proxy = TRUE)[, 2:4, 2:4]
+  pts = cbind(c(1.5, 3.5, 0.5, 6.5, 2.5, 2.5, 1.05),
+              c(4.5, 2.5, 3.5, 3.5, 5.5, 0.5, 2.1))
+  expected = c(9, 25, NA, NA, NA, NA, 23)
+  expect_equal(st_extract(window, pts)[[1]], expected)
+  expect_equal(st_extract(window, pts, resampling = "bilinear")[[1]], expected)
+})
