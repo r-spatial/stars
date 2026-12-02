@@ -246,21 +246,16 @@ aggregate.stars = function(x, by, FUN, ..., drop = FALSE, join = st_intersects,
 	d = st_dimensions(x)
 	dims = dim(d)
 
-	agr_grps = function(x, grps, uq, FUN, bind, ...) { 
-		do.call(bind, lapply(uq, function(i) {
-				sel <- which(grps == i)
-				if (!isTRUE(any(sel)))
-					NA_real_
-				else
-					apply(x[sel, , drop = FALSE], 2, FUN, ...)
-			}
-		))
+	prototype = FUN(1:10, ...)
+	agr_grps = function(x, grps, uq, FUN, ...) {
+		do.call(rbind, lapply(uq, function(i) {
+			sel = which(grps == i)
+			if (!length(sel))
+				matrix(NA_real_, length(prototype), ncol(x), dimnames = list(names(prototype), NULL))
+			else
+				apply(x[sel, , drop = FALSE], 2, FUN, ...)
+		}))
 	}
-
-	bind = if (length(FUN(1:10, ...)) > 1)
-			cbind
-		else
-			rbind
 	# rearrange:
 	x = structure(x, dimensions = NULL, class = NULL) # unclass
 	newdims = c(prod(dims[1:ndims]), prod(dims[-(1:ndims)]))
@@ -275,7 +270,7 @@ aggregate.stars = function(x, by, FUN, ..., drop = FALSE, join = st_intersects,
 					NULL
 			} else
 				NULL
-		x[[i]] = agr_grps(a, grps, seq_along(by), FUN, bind, ...)
+		x[[i]] = agr_grps(a, grps, seq_along(by), FUN, ...)
 		if (is.numeric(x[[i]]) && !is.null(u))
 			x[[i]] = units::set_units(x[[i]], u, mode = "standard")
 	}

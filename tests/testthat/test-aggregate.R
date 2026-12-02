@@ -188,3 +188,16 @@ test_that("na.rm drops NA cells from the mean denominator, not just numerator", 
 		weights = methods::as(w, "SpatRaster"), na.rm = TRUE)
 	expect_equal(as.numeric(aw[[1]]), 20, tolerance = 1e-9)
 })
+
+test_that("vector summaries keep each group with its cells", {
+	values = array(1:24, dim = c(x = 2, y = 3, time = 4))
+	dates = as.Date("2018-07-31") + c(0, 1, 4, 5)
+	x = st_set_dimensions(st_as_stars(values), "time", values = dates)
+	breaks = dates[1] + seq(-2, 6, by = 2)
+	for (by in list("4 days", breaks)) {
+		q = aggregate(x, by, quantile, probs = c(0, 1))
+		expect_equal(st_get_dimension_values(q, 1), c("0%", "100%"))
+		expect_equal(unname(q[[1]][1,,,]), unname(aggregate(x, by, min)[[1]]))
+		expect_equal(unname(q[[1]][2,,,]), unname(aggregate(x, by, max)[[1]]))
+	}
+})
