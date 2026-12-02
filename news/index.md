@@ -2,6 +2,8 @@
 
 ## version 0.7-4
 
+CRAN release: 2026-11-30
+
 - move `st_interpolate_aw.stars()` to sf 1.1-3; see
   <https://github.com/r-spatial/sf/pull/2624>
 
