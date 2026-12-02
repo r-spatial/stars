@@ -69,3 +69,23 @@ test_that("st_as_stars.Raster", {
   stars_obj2 <- st_as_stars(x)
   expect_equal(names(stars_obj2), names(x))
 })
+
+test_that("raster cell lookups use the XY coordinates of points", {
+  r = st_as_stars(st_bbox(c(xmin = 0, ymin = 0, xmax = 2, ymax = 2)), nx = 2, ny = 2)
+  r[[1]][] = 11:14
+  xy = matrix(c(0.5, 1.5, 1.5, 0.5, -0.5, 0.5), ncol = 2, byrow = TRUE)
+  colnames(xy) = c("Z", "M") # matrix inputs may use arbitrary names for XY
+  expect_equal(st_extract(r, xy)[[1]], c(11, 14, NA))
+  for (type in c("XYZ", "XYM", "XYZM")) {
+    coords = cbind(xy, 101:103)
+    if (type == "XYZM")
+      coords = cbind(coords, 301:303)
+    pts = st_sfc(lapply(seq_len(nrow(coords)), function(i) st_point(coords[i, ], dim = type)))
+    extracted = st_extract(r, pts)
+    expect_equal(extracted[[1]], c(11, 14, NA))
+    expect_identical(st_geometry(extracted), pts)
+    expect_equal(st_cells(r, pts), c(1, 4, NA))
+    hits = st_intersects(r, pts, as_points = FALSE, transpose = TRUE)
+    expect_equal(lapply(hits, as.integer), list(1L, 4L, integer()))
+  }
+})

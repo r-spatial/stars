@@ -270,6 +270,9 @@ xy_from_colrow = function(x, geotransform) {
 }
 
 colrow_from_xy = function(x, obj, NA_outside = FALSE, flip = FALSE) {
+	zm = which(colnames(x) %in% c("Z", "M"))
+	if (ncol(x) > 2 && length(zm))
+		x = x[, -zm, drop = FALSE]
 	if (inherits(obj, "stars"))
 		obj = st_dimensions(obj)
 	xy = attr(obj, "raster")$dimensions
