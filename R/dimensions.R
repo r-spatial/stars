@@ -75,7 +75,7 @@ st_dimensions.matrix = st_dimensions.array
 #' @param .raster length 2 character array with names (if any) of the raster dimensions
 #' @param affine numeric; specify parameters of the affine transformation
 #' @param cell_midpoints logical; if \code{TRUE} AND the dimension values are strictly regular, the values are interpreted as the cell midpoint values rather than the cell offset values when calculating offset (i.e., the half-cell-size correction is applied); can have a value for each dimension, or else is recycled
-#' @param point logical; does the pixel value (measure) refer to a point (location) value or to an pixel (area) summary value?
+#' @param point logical; does the pixel value (measure) refer to a point (location) value or to a pixel (area) summary value?
 #' @details dimensions can be specified in two ways. The simplest is to pass a vector with numeric values for a numeric dimension, or character values for a categorical dimension. Parameter \code{cell_midpoints} is used to specify whether numeric values refer to the offset (start) of a dimension interval (default), or to the center; the center case is only available for regular dimensions. For rectilinear numeric dimensions, one can specify either a vector with cell borders (start values), or a data.frame with two columns named "start" and "end", with the respective interval start and end values. In the first case, the end values are computed from the start values by assuming the last two intervals have equal width.
 #' 
 st_dimensions.default = function(.x, ..., .raster, affine = c(0, 0), 
@@ -196,7 +196,7 @@ st_set_dimensions = function(.x, which, values = NULL, point = NULL, names = NUL
 
 
 #' @name st_dimensions
-#' @param where character, one of 'start', 'center' or 'end'. Set to NA (default) to ignore and use \code{max} and \code{center} explictly.  This argument provides a convenient alternative to setting \code{max} and \code{center}.
+#' @param where character, one of 'start', 'center' or 'end'. Set to NA (default) to ignore and use \code{max} and \code{center} explicitly.  This argument provides a convenient alternative to setting \code{max} and \code{center}.
 #' @param max logical; if \code{TRUE} return the end, rather than the beginning of an interval
 #' @param center logical; if \code{TRUE} return the center of an interval; if \code{NA} return the center for raster dimensions, and the start of intervals in other cases
 #' @export

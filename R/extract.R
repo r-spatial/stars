@@ -28,7 +28,7 @@ st_extract = function(x, ...) UseMethod("st_extract")
 #' dimensions, if this is not the case, an object of \code{sf} with extracted values.
 #' @details points outside the raster are returned as \code{NA} values. For
 #' large sets of points for which extraction is needed, passing a matrix as
-#' to \code{at} may be much faster than passing an \code{sf} or \code{sfc} object.
+#' \code{at} may be much faster than passing an \code{sf} or \code{sfc} object.
 #' @export
 #' @examples
 #' tif = system.file("tif/L7_ETMs.tif", package = "stars")

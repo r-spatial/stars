@@ -469,7 +469,7 @@ st_coordinates.dimensions = function(x, ...) {
 
 #' @name st_coordinates
 #' @export
-#' @param add_coordinates logical; if `TRUE`, columns with dimension values preceed the array values, 
+#' @param add_coordinates logical; if `TRUE`, columns with dimension values precede the array values, 
 #' otherwise they are omitted
 as.data.frame.stars = function(x, ..., add_max = FALSE, center = NA, add_coordinates = TRUE) {
 	df = setNames(as.data.frame(lapply(x, function(y) structure(y, dim = NULL))), names(x))
@@ -568,15 +568,14 @@ setNamesIfnn = function(x, nms) { # set names if not NULL
 #' combine multiple stars objects, or combine multiple attributes in a single stars object into a single array
 #' 
 #' combine multiple stars objects, or combine multiple attributes in a single stars object into a single array
-#' @param ... object(s) of class \code{star}: in case of multiple arguments, these are combined into a single stars object, in case of a single argument, its attributes are combined into a single attribute. In case of multiple objects, all objects should have the same dimensionality.
+#' @param ... object(s) of class \code{stars}: in case of multiple arguments, these are combined into a single stars object, in case of a single argument, its attributes are combined into a single attribute. In case of multiple objects, all objects should have the same dimensionality.
 #' @param along integer; see \link{read_stars}
-#' @param try_hard logical; if \code{TRUE} and some arrays have different dimensions, combine those that dimensions matching to the first array
-#' @param tolerance numeric; values used in \link{all.equal} to compare dimension values
-#' combine those that dimensions matching to the first array
+#' @param try_hard logical; if \code{TRUE} and some arrays have different dimensions, combine the ones whose dimensions match to the first object
+#' @param tolerance numeric; values used in \link{all.equal} to compare numeric dimension values
 #' @param nms character; vector with array names
-#' @returns a single \code{stars} object with merged (binded) arrays.
+#' @returns a single \code{stars} object with merged (bound) arrays.
 #' @details An error is raised when attempting to combine arrays with different
-#' measurement units into a single array. If this was intentded, \code{drop_units} 
+#' measurement units into a single array. If this was intended, \code{drop_units} 
 #' can be used to remove units of a \code{stars} object before merging.
 #' @export
 #' @examples

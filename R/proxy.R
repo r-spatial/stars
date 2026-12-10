@@ -315,7 +315,7 @@ check_xy_warn = function(call, dimensions) {
 }
 
 #' @name st_as_stars
-#' @param downsample integer: if larger than 0, downsample with this rate (number of pixels to skip in every row/column); if length 2, specifies downsampling rate in x and y.
+#' @param downsample integer; if larger than 0, downsample with this rate (number of pixels to skip in every row/column); if length 2, specifies downsampling rate in x and y.
 #' @param url character; URL of the stars endpoint where the data reside 
 #' @param envir environment to resolve objects in
 #' @export

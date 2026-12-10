@@ -84,7 +84,7 @@ st_as_stars.Raster = function(.x, ..., att = 1, ignore_file = FALSE) {
 #' @aliases coerce,stars,Raster-method
 #' @aliases coerce,stars_proxy,Raster-method
 #' @returns RasterLayer or RasterBrick
-#' @details If the stars object has more than three dimensions, all dimensions higher than the third will be collapsed into the third dimensions. If the stars object has only an x/y raster but multiple attributes, these are merged first, then put in a raster brick or SpatRaster.
+#' @details If the stars object has more than three dimensions, all dimensions higher than the third will be collapsed into the third dimension. If the stars object has only an x/y raster but multiple attributes, these are merged first, then put in a raster brick or SpatRaster.
 setAs("stars", "Raster", function(from) {
 	if (!requireNamespace("sp", quietly = TRUE))
 		stop("package sp required, please install it first") # nocov

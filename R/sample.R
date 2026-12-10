@@ -21,7 +21,7 @@ st_downsample = function(x, n, ...) UseMethod("st_downsample")
 #' @param n integer; for each dimension the number of pixels/lines/bands etc that will be skipped; see Details.
 #' @param offset integer; offset(s) for downsampling, in pixels, starting at the offset of 
 #' each dimension; should be smaller or equal to \code{n}
-#' @param FUN function; if given, downsampling will apply FUN to each of the the subtiles
+#' @param FUN function; if given, downsampling will apply FUN to each of the subtiles
 #' @param ... arguments passed on to \code{FUN} (e.g., \code{na.rm = TRUE} to ignore missing values if FUN is \code{mean})
 #' @details If all n == 0, no downsampling takes place; if it is 1, every second row/column/band
 #' is skipped, if it is 2, every second+third row/column/band are skipped, etc.

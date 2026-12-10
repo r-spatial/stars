@@ -27,7 +27,7 @@ first_dimensions_match = function(e1, e2) {
 #' x + 10
 #' all.equal(x * 10, 10 * x)
 #' @export
-#' @details if \code{e1} or \code{e2} is is a numeric vector, or \code{e2}
+#' @details if \code{e1} or \code{e2} is a numeric vector, or \code{e2}
 #' has less or smaller dimensions than \code{e1}, then \code{e2} is recycled
 #' such that it fits \code{e1}, using usual R array recycling rules. The user
 #' needs to make sure this is sensible; it may be needed to use \code{aperm}
@@ -129,7 +129,7 @@ st_apply = function(X, MARGIN, FUN, ...) UseMethod("st_apply")
 #' @param ... arguments passed on to \code{FUN}
 #' @param CLUSTER cluster to use for parallel apply; see \link[parallel]{makeCluster}
 #' @param PROGRESS logical; if \code{TRUE}, use \code{pbapply::pbapply} to show progress bar
-#' @param FUTURE logical;if \code{TRUE}, use \code{future.apply::future_apply} 
+#' @param FUTURE logical; if \code{TRUE}, use \code{future.apply::future_apply} 
 #' @param rename logical; if \code{TRUE} and \code{X} has only one attribute and 
 #' \code{FUN} is a simple function name, rename the attribute of the returned object 
 #' to the function name

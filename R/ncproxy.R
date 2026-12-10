@@ -110,7 +110,7 @@ st_redimension.nc_proxy <- function(x, new_dims, along, ...) stop("st_redimensio
 #' @export
 st_mosaic.nc_proxy = function(.x, ...) stop("st_mosaic not supported for nc_proxy")
 
-#' @param .x stars object to add curvilinear coordinates too.
+#' @param .x stars object to add curvilinear coordinates to.
 #' @param curvilinear only for creating curvilinear grids: named length 
 #' 2 list holding longitude and latitude matrices; the names of this 
 #' list should correspond to raster dimensions referred to

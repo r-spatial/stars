@@ -6,8 +6,8 @@
 #'
 #' @param img_rows number of input raster rows (integer)
 #' @param img_cols number of input raster columns (integer)
-#' @param x_window number of rows in block (integer)
-#' @param y_window number of columns in block (integer)
+#' @param x_window number of columns in block (integer)
+#' @param y_window number of rows in block (integer)
 #' @param overlap number of overlapping pixels (integer)
 #'
 #' @return matrix with specified \code{nXOff}, \code{nYOff}, \code{nXsize},

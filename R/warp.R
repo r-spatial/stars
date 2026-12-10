@@ -124,7 +124,7 @@ transform_grid_grid = function(x, target, threshold) {
 }
 
 
-#' Warp (resample) grids in stars objects to a new grid, possibly in an new coordinate reference system
+#' Warp (resample) grids in stars objects to a new grid, possibly in a new coordinate reference system
 #'
 #' @param src object of class \code{stars} with source raster
 #' @param dest object of class \code{stars} with target raster geometry

@@ -16,7 +16,7 @@
 #' that order.
 #' 
 #' Any time dimension in the source is captured in a 'CFTime' object, unless the
-#' \code{make_time} argument is false. In that case, the numeric offsets 
+#' \code{make_time} argument is \code{FALSE} In that case, the numeric offsets 
 #' representing time are returned instead.
 #' @examples
 #' f <- system.file("nc/reduced.nc", package = "stars")
