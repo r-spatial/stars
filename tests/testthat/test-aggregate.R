@@ -188,3 +188,78 @@ test_that("na.rm drops NA cells from the mean denominator, not just numerator", 
 		weights = methods::as(w, "SpatRaster"), na.rm = TRUE)
 	expect_equal(as.numeric(aw[[1]]), 20, tolerance = 1e-9)
 })
+
+test_that("vector-valued FUN in temporal aggregate matches scalar FUN (#711)", {
+	tif = system.file("tif/L7_ETMs.tif", package = "stars")
+	t1 = as.Date("2018-07-31")
+	x = read_stars(c(tif, tif, tif, tif),
+		along = list(time = c(t1, t1 + 1, t1 + 2, t1 + 3)))[, 1:10, 1:10]
+	# vary values across time so min != max
+	x[[1]][, , , 2] = x[[1]][, , , 2] + 10
+	x[[1]][, , , 4] = x[[1]][, , , 4] + 20
+
+	xmin = aggregate(x, by = "2 days", FUN = min)
+	xmax = aggregate(x, by = "2 days", FUN = max)
+	xmed = aggregate(x, by = "2 days", FUN = median)
+	xq = aggregate(x, by = "2 days", FUN = quantile)
+
+	expect_equal(dim(xq), c(quantile = 5L, time = 2L, x = 10L, y = 10L, band = 6L))
+	expect_equal(st_get_dimension_values(xq, "quantile"), c("0%", "25%", "50%", "75%", "100%"))
+	expect_equal(unname(xq[[1]][1, , , , ]), unname(xmin[[1]]))
+	expect_equal(unname(xq[[1]][3, , , , ]), unname(xmed[[1]]))
+	expect_equal(unname(xq[[1]][5, , , , ]), unname(xmax[[1]]))
+
+	df_min = as.data.frame(xmin)
+	df_q = as.data.frame(xq)
+	df_q0 = df_q[df_q$quantile == "0%", ]
+	expect_equal(df_q0[[ncol(df_q0)]], df_min[[ncol(df_min)]])
+})
+
+test_that("vector-valued FUN works for spatial aggregate with and without extra dims", {
+	tif = system.file("tif/L7_ETMs.tif", package = "stars")
+	x3 = read_stars(tif)[, 1:10, 1:10]
+	x2 = adrop(x3[, , , 1])
+
+	bb = sf::st_bbox(x3)
+	midx = mean(c(bb["xmin"], bb["xmax"]))
+	p1 = sf::st_polygon(list(rbind(
+		c(bb["xmin"], bb["ymin"]), c(midx, bb["ymin"]),
+		c(midx, bb["ymax"]), c(bb["xmin"], bb["ymax"]),
+		c(bb["xmin"], bb["ymin"]))))
+	p2 = sf::st_polygon(list(rbind(
+		c(midx, bb["ymin"]), c(bb["xmax"], bb["ymin"]),
+		c(bb["xmax"], bb["ymax"]), c(midx, bb["ymax"]),
+		c(midx, bb["ymin"]))))
+	polys = sf::st_sfc(p1, p2, crs = sf::st_crs(x3))
+
+	q3 = aggregate(x3, polys, quantile)
+	m3_min = aggregate(x3, polys, min)
+	m3_max = aggregate(x3, polys, max)
+	expect_equal(unname(q3[[1]][1, , ]), unname(m3_min[[1]]))
+	expect_equal(unname(q3[[1]][5, , ]), unname(m3_max[[1]]))
+
+	r2 = aggregate(x2, polys, range)
+	m2_min = aggregate(x2, polys, min)
+	m2_max = aggregate(x2, polys, max)
+	expect_equal(dim(r2), c(range = 2L, geometry = 2L))
+	expect_equal(as.numeric(r2[[1]][1, ]), as.numeric(m2_min[[1]]))
+	expect_equal(as.numeric(r2[[1]][2, ]), as.numeric(m2_max[[1]]))
+})
+
+test_that("vector-valued FUN handles empty groups cleanly", {
+	tif = system.file("tif/L7_ETMs.tif", package = "stars")
+	t1 = as.Date("2018-07-31")
+	x = adrop(read_stars(c(tif, tif), along = list(time = c(t1, t1 + 2)))[, 1:6, 1:6, 1])
+	x[[1]][, , 2] = x[[1]][, , 2] + 5
+
+	by_dates = c(t1 - 2, t1, t1 + 2, t1 + 4)
+	xq = aggregate(x, by = by_dates, FUN = quantile)
+	xmin = aggregate(x, by = by_dates, FUN = min)
+
+	expect_equal(dim(xq), c(quantile = 5L, time = 4L, x = 6L, y = 6L))
+	expect_equal(st_get_dimension_values(xq, "quantile"), c("0%", "25%", "50%", "75%", "100%"))
+	expect_true(all(is.na(xq[[1]][, 1, , ])))
+	expect_true(all(is.na(xq[[1]][, 4, , ])))
+	expect_equal(unname(xq[[1]][1, 2, , ]), unname(xmin[[1]][2, , ]))
+	expect_equal(unname(xq[[1]][1, 3, , ]), unname(xmin[[1]][3, , ]))
+})
