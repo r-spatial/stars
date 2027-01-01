@@ -246,21 +246,28 @@ aggregate.stars = function(x, by, FUN, ..., drop = FALSE, join = st_intersects,
 	d = st_dimensions(x)
 	dims = dim(d)
 
-	agr_grps = function(x, grps, uq, FUN, bind, ...) { 
-		do.call(bind, lapply(uq, function(i) {
-				sel <- which(grps == i)
-				if (!isTRUE(any(sel)))
-					NA_real_
-				else
-					apply(x[sel, , drop = FALSE], 2, FUN, ...)
+	agr_grps = function(x, grps, uq, FUN, ...) {
+		res = lapply(uq, function(i) {
+			sel <- which(grps == i)
+			if (!isTRUE(any(sel)))
+				NULL
+			else
+				apply(x[sel, , drop = FALSE], 2, FUN, ...)
+		})
+		non_empty = Filter(Negate(is.null), res)
+		if (length(non_empty) == 0)
+			return(matrix(NA_real_, nrow = length(uq), ncol = ncol(x)))
+		first = non_empty[[1]]
+		na_fill = if (is.matrix(first)) {
+				matrix(NA_real_, nrow = nrow(first), ncol = ncol(first),
+					dimnames = list(rownames(first), NULL))
+			} else {
+				rep(NA_real_, ncol(x))
 			}
-		))
+		res = lapply(res, function(el) if (is.null(el)) na_fill else el)
+		do.call(rbind, res)
 	}
 
-	bind = if (length(FUN(1:10, ...)) > 1)
-			cbind
-		else
-			rbind
 	# rearrange:
 	x = structure(x, dimensions = NULL, class = NULL) # unclass
 	newdims = c(prod(dims[1:ndims]), prod(dims[-(1:ndims)]))
@@ -275,7 +282,7 @@ aggregate.stars = function(x, by, FUN, ..., drop = FALSE, join = st_intersects,
 					NULL
 			} else
 				NULL
-		x[[i]] = agr_grps(a, grps, seq_along(by), FUN, bind, ...)
+		x[[i]] = agr_grps(a, grps, seq_along(by), FUN, ...)
 		if (is.numeric(x[[i]]) && !is.null(u))
 			x[[i]] = units::set_units(x[[i]], u, mode = "standard")
 	}
